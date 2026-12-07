@@ -1,0 +1,10 @@
+import { Router } from "express";
+import { authMiddleware, allowRoles } from "../middlewares/auth.middleware";
+import { dashboard, salesReport } from "../controllers/report.controller";
+import { listCustomers } from "../controllers/user.controller";
+const router = Router();
+router.use(authMiddleware, allowRoles("admin"));
+router.get("/dashboard", dashboard);
+router.get("/customers", listCustomers);
+router.get("/reports", salesReport);
+export default router;

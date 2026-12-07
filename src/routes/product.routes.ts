@@ -1,0 +1,11 @@
+import { Router } from "express";
+import { authMiddleware, allowRoles } from "../middlewares/auth.middleware";
+import { uploadImage } from "../middlewares/upload.middleware";
+import { getProducts, getProduct, createProduct, updateProduct, deleteProduct } from "../controllers/product.controller";
+const router = Router();
+router.get("/", getProducts);
+router.get("/:id", getProduct);
+router.post("/", authMiddleware, allowRoles("admin"), uploadImage.single("image"), createProduct);
+router.put("/:id", authMiddleware, allowRoles("admin"), uploadImage.single("image"), updateProduct);
+router.delete("/:id", authMiddleware, allowRoles("admin"), deleteProduct);
+export default router;
