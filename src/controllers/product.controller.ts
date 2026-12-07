@@ -1,8 +1,23 @@
-
 import { Request, Response } from "express";
 import pool from "../config/database";
+import cloudinary from "../config/cloudinary"; // pastikan path & export-nya sesuai
 import { asyncHandler } from "../utils/asyncHandler";
 import { success, failure } from "../utils/response";
+
+const uploadToCloudinary = (buffer: Buffer, folder = "coffee-space/products"): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder },
+      (error, result) => {
+        if (error || !result) {
+          return reject(error || new Error("Gagal upload gambar ke Cloudinary"));
+        }
+        resolve(result.secure_url);
+      }
+    );
+    stream.end(buffer);
+  });
+};
 
 const withFullUrl = (req: Request, row: any) => ({
   ...row,
@@ -11,7 +26,6 @@ const withFullUrl = (req: Request, row: any) => ({
       ? `${req.protocol}://${req.get("host")}${row.image_url}`
       : row.image_url
 });
-
 
 export const getProducts = asyncHandler(async (req: Request, res: Response) => {
   let sql = `
@@ -69,7 +83,7 @@ export const createProduct = asyncHandler(async (req: Request, res: Response) =>
     return failure(res, "Data produk tidak valid");
   }
 
-  const image_url = req.file ? `/uploads/${req.file.filename}` : null;
+  const image_url = req.file ? await uploadToCloudinary(req.file.buffer) : null;
 
   const [r]: any = await pool.query(
     `INSERT INTO products
@@ -79,7 +93,8 @@ export const createProduct = asyncHandler(async (req: Request, res: Response) =>
   );
 
   return success(res, "Produk berhasil ditambahkan", {
-    product_id: r.insertId
+    product_id: r.insertId,
+    image_url
   }, 201);
 });
 
@@ -107,7 +122,7 @@ export const updateProduct = asyncHandler(async (req: Request, res: Response) =>
   }
 
   const image_url = req.file
-    ? `/uploads/${req.file.filename}`
+    ? await uploadToCloudinary(req.file.buffer)
     : (old as any[])[0].image_url;
 
   await pool.query(
