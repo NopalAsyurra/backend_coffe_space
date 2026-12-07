@@ -3,7 +3,28 @@ import pool from "../config/database";
 import { asyncHandler } from "../utils/asyncHandler";
 import { success, failure } from "../utils/response";
 
+const allowedOrderStatuses = [
+  "pending",
+  "processing",
+  "ready",
+  "completed",
+  "cancelled"
+];
 
+async function attachOrderItems(orders: any[]) {
+  for (const order of orders) {
+    const [items] = await pool.query(
+      `SELECT od.order_detail_id, od.order_id, od.product_id, od.quantity,
+              od.price, od.subtotal, p.product_name, p.image_url
+       FROM order_details od
+       JOIN products p ON p.product_id = od.product_id
+       WHERE od.order_id = ?`,
+      [order.order_id]
+    );
+
+    order.items = items;
+  }
+}
 
 export const createOrder = asyncHandler(async (req: Request, res: Response) => {
   const { items, payment_method } = req.body;
@@ -114,17 +135,7 @@ export const getMyOrders = asyncHandler(async (req: Request, res: Response) => {
     [req.user!.id]
   );
 
-  for (const order of orders as any[]) {
-    const [items] = await pool.query(
-      `SELECT od.*, p.product_name, p.image_url
-       FROM order_details od
-       JOIN products p ON p.product_id = od.product_id
-       WHERE od.order_id = ?`,
-      [order.order_id]
-    );
-
-    order.items = items;
-  }
+  await attachOrderItems(orders as any[]);
 
   return success(res, "Riwayat pesanan berhasil diambil", orders);
 });
@@ -140,17 +151,7 @@ export const getAllOrders = asyncHandler(async (_req: Request, res: Response) =>
      ORDER BY o.created_at DESC`
   );
 
-  for (const order of orders as any[]) {
-    const [items] = await pool.query(
-      `SELECT od.*, p.product_name, p.image_url
-       FROM order_details od
-       JOIN products p ON p.product_id = od.product_id
-       WHERE od.order_id = ?`,
-      [order.order_id]
-    );
-
-    order.items = items;
-  }
+  await attachOrderItems(orders as any[]);
 
   return success(res, "Semua pesanan berhasil diambil", orders);
 });
@@ -158,15 +159,7 @@ export const getAllOrders = asyncHandler(async (_req: Request, res: Response) =>
 
 
 export const updateOrderStatus = asyncHandler(async (req: Request, res: Response) => {
-  const allowed = [
-    "pending",
-    "processing",
-    "ready",
-    "completed",
-    "cancelled"
-  ];
-
-  if (!allowed.includes(req.body.status)) {
+  if (!allowedOrderStatuses.includes(req.body.status)) {
     return failure(res, "Status pesanan tidak dikenal");
   }
 

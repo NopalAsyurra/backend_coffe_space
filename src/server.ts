@@ -1,4 +1,3 @@
-
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import path from "path";
@@ -17,7 +16,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
-app.get("/api/health", (_req: Request, res: Response) => res.json({ success: true, message: "COFFE SPACE API aktif" }));
+app.get("/api/health", (_req: Request, res: Response) =>
+  res.json({ success: true, message: "COFFE SPACE API aktif" })
+);
 app.use("/api/auth", authRoutes);
 app.use("/api/profile", userRoutes);
 app.use("/api/admin", reportRoutes);
@@ -27,8 +28,23 @@ app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err);
-  const status = err.status || (err.code === "ER_DUP_ENTRY" ? 409 : err instanceof multer.MulterError ? 400 : 500);
-  res.status(status).json({ success: false, message: err.message || "Terjadi kesalahan server" });
+  const status =
+    err.status ||
+    (err.code === "ER_DUP_ENTRY"
+      ? 409
+      : err instanceof multer.MulterError
+      ? 400
+      : 500);
+  res
+    .status(status)
+    .json({ success: false, message: err.message || "Terjadi kesalahan server" });
 });
+
 const port = Number(process.env.PORT || 3000);
-app.listen(port, () => console.log(`COFFE SPACE API berjalan di port ${port}`));
+if (!process.env.VERCEL) {
+  app.listen(port, () =>
+    console.log(`COFFE SPACE API berjalan di port ${port}`)
+  );
+}
+
+export default app;

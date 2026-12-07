@@ -22,6 +22,13 @@ Node.js, Express.js, TypeScript, MySQL, JWT, bcrypt, Multer.
    ```
 5. Cek `http://localhost:3000/api/health`.
 
+### Database yang sudah ter-deploy
+Kode backend menggunakan skema `database/coffe_space.sql`. Pada database lama yang dibuat
+dari skema sebelumnya, backup database lalu jalankan `database/upgrade_legacy_schema.sql`
+satu kali. Jika tabel utama sudah memakai kolom `category_id`, `product_id`, `total_price`,
+dan `order_status`, tetapi tabel keranjang belum ada, jalankan `database/add_cart_tables.sql`.
+Pilih database yang sama dengan konfigurasi `DB_NAME` sebelum menjalankan skrip.
+
 ## Membuat akun admin
 Daftar akun melalui aplikasi sebagai customer terlebih dahulu. Setelah itu jalankan SQL:
 ```sql
@@ -37,7 +44,8 @@ Keluar lalu login kembali agar token memuat role admin.
 | GET/PUT | `/api/profile` | Login |
 | GET/POST/PUT/DELETE | `/api/categories` | GET publik, sisanya admin |
 | GET/POST/PUT/DELETE | `/api/products` | GET publik, sisanya admin |
-| GET | `/api/cart` | Customer |
+| GET/POST | `/api/cart` | Customer |
+| PUT/DELETE | `/api/cart/:id` | Customer |
 | POST | `/api/orders` | Customer |
 | GET | `/api/orders/mine` | Customer |
 | GET | `/api/orders` | Admin |
@@ -49,4 +57,4 @@ Keluar lalu login kembali agar token memuat role admin.
 Header endpoint privat: `Authorization: Bearer TOKEN`.
 Upload foto produk: field multipart bernama `image`, maksimal 3 MB, JPG/PNG/WEBP.
 
-Catatan: endpoint cart memberi informasi bahwa keranjang dikelola di Flutter; data pesanan, harga, dan stok tetap divalidasi backend saat checkout.
+Keranjang disimpan di backend. Harga dan stok tetap divalidasi backend saat checkout.

@@ -1,8 +1,12 @@
 
 import mysql from "mysql2/promise";
 import dotenv from "dotenv";
+import fs from "fs";
+import path from "path";
 
 dotenv.config();
+
+const caPath = path.join(process.cwd(), "certs", "ca.pem");
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
@@ -12,9 +16,9 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME,
 
   ssl: {
-  ca: process.env.DB_SSL_CA?.replace(/\\n/g, "\n"),
-  rejectUnauthorized: true
-},
+    ca: fs.readFileSync(caPath),
+    rejectUnauthorized: true
+  },
 
   waitForConnections: true,
   connectionLimit: 10,

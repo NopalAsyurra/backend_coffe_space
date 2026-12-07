@@ -14,7 +14,8 @@ export const dashboard = asyncHandler(async (_req: Request, res: Response) => {
     "SELECT COUNT(*) total_products, COALESCE(SUM(stock),0) total_stock FROM products"
   );
   const [recent] = await pool.query(
-    `SELECT o.order_id, o.total_price, o.order_status, o.created_at, u.name customer_name
+    `SELECT o.order_id, o.total_price, o.order_status,
+            o.created_at, u.name customer_name
      FROM orders o JOIN users u ON u.id = o.user_id
      ORDER BY o.created_at DESC LIMIT 5`
   );

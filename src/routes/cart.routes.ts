@@ -11,7 +11,7 @@ import {
 
 const router = Router();
 
-router.use(authMiddleware, allowRoles("admin", "customers"));
+router.use(authMiddleware, allowRoles("admin", "customer"));
 
 router.get("/", getCart);
 router.post("/", addToCart);
